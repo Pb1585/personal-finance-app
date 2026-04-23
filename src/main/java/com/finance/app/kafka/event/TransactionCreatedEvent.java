@@ -13,16 +13,24 @@ import java.time.LocalDateTime;
 public class TransactionCreatedEvent {
     private Long transactionId;
     private Long userId;
+    private String userEmail;
+    private String userFullName;
     private BigDecimal amount;
     private String type;
     private String category;
+    private String description;
     private LocalDateTime occurredAt = LocalDateTime.now();
 
-    public TransactionCreatedEvent(Long transactionId, Long userId, BigDecimal amount, String type, String category) {
+    public TransactionCreatedEvent(Long transactionId, Long userId, String userEmail,
+                                    String userFullName, BigDecimal amount,
+                                    String type, String category, String description) {
         this.transactionId = transactionId;
         this.userId = userId;
+        this.userEmail = userEmail;
+        this.userFullName = userFullName;
         this.amount = amount;
         this.type = type;
         this.category = category;
+        this.description = description;
     }
 }

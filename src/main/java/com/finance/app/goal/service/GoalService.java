@@ -6,6 +6,8 @@ import com.finance.app.common.exception.ApiException;
 import com.finance.app.goal.dto.GoalDto;
 import com.finance.app.goal.model.Goal;
 import com.finance.app.goal.repository.GoalRepository;
+import com.finance.app.kafka.event.GoalAchievedEvent;
+import com.finance.app.kafka.producer.FinanceEventProducer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,7 @@ public class GoalService {
 
     private final GoalRepository goalRepository;
     private final UserRepository userRepository;
+    private final FinanceEventProducer eventProducer;
 
     @Transactional
     public GoalDto.Response createGoal(String email, GoalDto.CreateRequest request) {
@@ -63,8 +66,14 @@ public class GoalService {
 
         goal.setCurrentAmount(goal.getCurrentAmount().add(request.getAmount()));
 
-        if (goal.getCurrentAmount().compareTo(goal.getTargetAmount()) >= 0) {
+        if (goal.getCurrentAmount().compareTo(goal.getTargetAmount()) >= 0
+                && goal.getStatus() != Goal.GoalStatus.ACHIEVED) {
             goal.setStatus(Goal.GoalStatus.ACHIEVED);
+
+            // Publish goal achieved event
+            eventProducer.publishGoalAchieved(new GoalAchievedEvent(
+                    user.getId(), user.getEmail(), user.getFullName(),
+                    goal.getId(), goal.getName(), goal.getTargetAmount()));
         }
 
         return toResponse(goalRepository.save(goal));

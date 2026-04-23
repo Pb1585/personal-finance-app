@@ -17,9 +17,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.util.Optional;
-
 @Service
 @RequiredArgsConstructor
 public class TransactionService {
@@ -59,9 +56,11 @@ public class TransactionService {
 
         Transaction saved = transactionRepository.save(transaction);
 
-        // Publish Kafka event
+        // Publish enriched Kafka event
         eventProducer.publishTransactionCreated(new TransactionCreatedEvent(
-                saved.getId(), user.getId(), saved.getAmount(), saved.getType().name(), saved.getCategory()));
+                saved.getId(), user.getId(), user.getEmail(), user.getFullName(),
+                saved.getAmount(), saved.getType().name(),
+                saved.getCategory(), saved.getDescription()));
 
         return toResponse(saved);
     }
@@ -92,7 +91,6 @@ public class TransactionService {
         Transaction txn = transactionRepository.findByIdAndUserId(txnId, user.getId())
                 .orElseThrow(() -> new ApiException("Transaction not found", HttpStatus.NOT_FOUND));
 
-        // Reverse balance
         Account account = txn.getAccount();
         if (txn.getType() == Transaction.TransactionType.INCOME) {
             account.setBalance(account.getBalance().subtract(txn.getAmount()));

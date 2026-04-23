@@ -57,6 +57,9 @@ spring:
       mail.smtp.auth: true
       mail.smtp.starttls.enable: true
 
+app:
+  name: Personal Finance App
+
 server:
   port: 8080
   servlet:
