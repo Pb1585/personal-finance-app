@@ -6,6 +6,7 @@ import com.finance.app.auth.repository.UserRepository;
 import com.finance.app.auth.security.JwtService;
 import com.finance.app.common.exception.ApiException;
 import com.finance.app.notification.service.MailService;
+import com.finance.app.notification.service.SmsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final UserDetailsService userDetailsService;
     private final MailService mailService;
+    private final SmsService smsService;
 
     @Transactional
     public AuthDto.AuthResponse register(AuthDto.RegisterRequest request) {
@@ -39,14 +41,16 @@ public class AuthService {
                 .fullName(request.getFullName())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
+                .phoneNumber(request.getPhoneNumber())
                 .role(User.Role.USER)
                 .build();
 
         userRepository.save(user);
         log.info("New user registered: {}", user.getEmail());
 
-        // Send welcome email asynchronously
+        // Async notifications
         mailService.sendWelcomeEmail(user.getEmail(), user.getFullName());
+        smsService.sendWelcomeSms(user.getPhoneNumber(), user.getFullName());
 
         UserDetails userDetails = userDetailsService.loadUserByUsername(user.getEmail());
         String accessToken = jwtService.generateToken(userDetails);
@@ -98,7 +102,8 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
 
-        // Send security alert email asynchronously
+        // Async security alerts
         mailService.sendPasswordChangedEmail(user.getEmail(), user.getFullName());
+        smsService.sendPasswordChangedSms(user.getPhoneNumber());
     }
 }

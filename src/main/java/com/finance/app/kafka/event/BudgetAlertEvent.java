@@ -14,6 +14,7 @@ public class BudgetAlertEvent {
     private Long userId;
     private String userEmail;
     private String userFullName;
+    private String userPhone;
     private Long budgetId;
     private String category;
     private BigDecimal spentAmount;
@@ -21,7 +22,7 @@ public class BudgetAlertEvent {
     private double usagePercentage;
     private LocalDateTime occurredAt = LocalDateTime.now();
 
-    public BudgetAlertEvent(Long userId, String userEmail, String userFullName,
+    public BudgetAlertEvent(Long userId, String userEmail, String userFullName, String userPhone,
                              Long budgetId, String category,
                              BigDecimal spentAmount, BigDecimal limitAmount, double usagePercentage) {
         this.userId = userId;
@@ -32,5 +33,6 @@ public class BudgetAlertEvent {
         this.spentAmount = spentAmount;
         this.limitAmount = limitAmount;
         this.usagePercentage = usagePercentage;
+        this.userPhone = userPhone;
     }
 }

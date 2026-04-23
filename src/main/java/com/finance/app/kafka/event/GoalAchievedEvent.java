@@ -14,12 +14,13 @@ public class GoalAchievedEvent {
     private Long userId;
     private String userEmail;
     private String userFullName;
+    private String userPhone;
     private Long goalId;
     private String goalName;
     private BigDecimal targetAmount;
     private LocalDateTime occurredAt = LocalDateTime.now();
 
-    public GoalAchievedEvent(Long userId, String userEmail, String userFullName,
+    public GoalAchievedEvent(Long userId, String userEmail, String userFullName, String userPhone,
                               Long goalId, String goalName, BigDecimal targetAmount) {
         this.userId = userId;
         this.userEmail = userEmail;
@@ -27,5 +28,6 @@ public class GoalAchievedEvent {
         this.goalId = goalId;
         this.goalName = goalName;
         this.targetAmount = targetAmount;
+        this.userPhone = userPhone;
     }
 }

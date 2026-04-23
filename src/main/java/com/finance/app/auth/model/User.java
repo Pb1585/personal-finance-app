@@ -40,6 +40,9 @@ public class User {
     @Builder.Default
     private boolean emailVerified = false;
 
+    @Column(length = 20)
+    private String phoneNumber;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;

@@ -13,4 +13,6 @@
     <include file="db/changelog/v1/006-create-notifications.xml"/>
     <include file="db/changelog/v1/007-create-settings.xml"/>
 
+    <include file="db/changelog/v1/008-add-phone-to-users.xml"/>
+
 </databaseChangeLog>

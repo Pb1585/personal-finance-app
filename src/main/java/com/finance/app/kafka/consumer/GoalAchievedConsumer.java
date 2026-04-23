@@ -4,6 +4,7 @@ import com.finance.app.kafka.event.GoalAchievedEvent;
 import com.finance.app.notification.model.Notification;
 import com.finance.app.notification.service.MailService;
 import com.finance.app.notification.service.NotificationService;
+import com.finance.app.notification.service.SmsService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -15,37 +16,26 @@ import org.springframework.stereotype.Service;
 public class GoalAchievedConsumer {
 
     private final MailService mailService;
+    private final SmsService smsService;
     private final NotificationService notificationService;
 
-    // ── In-app notification ───────────────────────────────────────────────────
-    @KafkaListener(
-            topics = "${kafka.topics.goal-achieved}",
-            groupId = "goal-notification-group"
-    )
+    @KafkaListener(topics = "${kafka.topics.goal-achieved}", groupId = "goal-notification-group")
     public void handleInAppNotification(GoalAchievedEvent event) {
-        log.info("GoalAchievedConsumer [notification] received: goal={}", event.getGoalName());
-
         String title = "🎉 Goal Achieved: " + event.getGoalName();
         String message = String.format("Congratulations! You have reached your savings goal of $%.2f for '%s'.",
                 event.getTargetAmount(), event.getGoalName());
-
-        notificationService.createNotification(
-                event.getUserId(), title, message, Notification.NotificationType.GOAL_ACHIEVED);
+        notificationService.createNotification(event.getUserId(), title, message,
+                Notification.NotificationType.GOAL_ACHIEVED);
     }
 
-    // ── Email notification ────────────────────────────────────────────────────
-    @KafkaListener(
-            topics = "${kafka.topics.goal-achieved}",
-            groupId = "goal-email-group"
-    )
+    @KafkaListener(topics = "${kafka.topics.goal-achieved}", groupId = "goal-email-group")
     public void handleEmailNotification(GoalAchievedEvent event) {
-        log.info("GoalAchievedConsumer [email] received: goal={}", event.getGoalName());
+        mailService.sendGoalAchievedEmail(event.getUserEmail(), event.getUserFullName(),
+                event.getGoalName(), event.getTargetAmount());
+    }
 
-        mailService.sendGoalAchievedEmail(
-                event.getUserEmail(),
-                event.getUserFullName(),
-                event.getGoalName(),
-                event.getTargetAmount()
-        );
+    @KafkaListener(topics = "${kafka.topics.goal-achieved}", groupId = "goal-sms-group")
+    public void handleSmsNotification(GoalAchievedEvent event) {
+        smsService.sendGoalAchievedSms(event.getUserPhone(), event.getGoalName(), event.getTargetAmount());
     }
 }

@@ -19,10 +19,11 @@ public class TransactionCreatedEvent {
     private String type;
     private String category;
     private String description;
+    private String userPhone;
     private LocalDateTime occurredAt = LocalDateTime.now();
 
     public TransactionCreatedEvent(Long transactionId, Long userId, String userEmail,
-                                    String userFullName, BigDecimal amount,
+                                    String userFullName, String userPhone, BigDecimal amount,
                                     String type, String category, String description) {
         this.transactionId = transactionId;
         this.userId = userId;
@@ -32,5 +33,6 @@ public class TransactionCreatedEvent {
         this.type = type;
         this.category = category;
         this.description = description;
+        this.userPhone = userPhone;
     }
 }
